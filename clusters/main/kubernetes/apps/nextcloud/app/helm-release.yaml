@@ -106,6 +106,12 @@ spec:
         default_phone_region: CN
       notify_push:
         enabled: true
+      onlyoffice:
+        enabled: true
+        url: https://onlyoffice.${DOMAIN_0}
+        internal_url: http://onlyoffice.onlyoffice.svc.cluster.local:10043
+        verify_ssl: true
+        jwt: ${ONLYOFFICE_JWT}
       previews:
         enabled: true
         cron: true

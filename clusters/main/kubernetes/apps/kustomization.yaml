@@ -7,6 +7,7 @@ resources:
   - gitea/runner/ks.yaml
   - nas/ks.yaml
   - nextcloud/ks.yaml
+  - onlyoffice/ks.yaml
   - pgadmin/ks.yaml
   - plex/ks.yaml
   - portainer/ks.yaml
