@@ -109,7 +109,7 @@ spec:
       onlyoffice:
         enabled: true
         url: https://onlyoffice.${DOMAIN_0}
-        internal_url: http://onlyoffice.onlyoffice.svc.cluster.local:10043
+        internal_url: http://onlyoffice-onlyoffice-document-server.onlyoffice.svc.cluster.local:10043
         verify_ssl: true
         jwt: ${ONLYOFFICE_JWT}
       previews:
