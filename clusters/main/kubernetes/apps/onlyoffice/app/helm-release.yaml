@@ -1,0 +1,69 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: onlyoffice
+  namespace: onlyoffice
+spec:
+  interval: 15m
+  chart:
+    spec:
+      chart: onlyoffice-document-server
+      version: 29.0.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+      interval: 15m
+  # DS image is ~1.5GB uncompressed; first pull through the CN mirror is slow
+  timeout: 30m
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    TZ: Asia/Shanghai
+    ingress:
+      main:
+        enabled: true
+        ingressClassName: external
+        required: true
+        integrations:
+          certManager:
+            enabled: true
+            certificateIssuer: domain-0-le-prod
+          traefik:
+            enabled: false
+        hosts:
+          - host: onlyoffice.${DOMAIN_0}
+            paths:
+              - path: /
+                pathType: Prefix
+    # DS native OOXML engine is memory hungry (official min 4GB). Requests
+    # lift the pod to Burstable so the Talos OOMController does not treat it
+    # as a first-class victim (cf. volsync mover QoS rationale in nextcloud).
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 4Gi
+                limits:
+                  memory: 6Gi
+    # Shared with nextcloud.onlyoffice.jwt (same ${ONLYOFFICE_JWT})
+    secret:
+      env-secrets:
+        enabled: true
+        data:
+          JWT_SECRET: ${ONLYOFFICE_JWT}
