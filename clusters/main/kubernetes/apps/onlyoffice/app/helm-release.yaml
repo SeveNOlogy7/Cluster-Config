@@ -31,6 +31,14 @@ spec:
     keepHistory: false
   values:
     TZ: Asia/Shanghai
+    # DS session cache only -> single PG instance (chart default 2 joins in a
+    # liveness/replication loop after reboots and wastes ~0.5GB on a 24G node)
+    dependencies:
+      postgresql:
+        operator:
+          cluster:
+            instances: 1
+            singleNode: true
     ingress:
       main:
         enabled: true
