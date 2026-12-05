@@ -1,7 +1,9 @@
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
-# LiteLLM AI gateway, chart from our truecharts fork (PR #56166) until it is
-# merged upstream; then switch sourceRef back to the truecharts HelmRepository.
+# LiteLLM AI gateway, chart vendored next to this app from our truecharts PR
+# (#56166) until it is merged upstream; then switch to the truecharts
+# HelmRepository (chart: litellm). Vendored because source-controller cannot
+# clone the full truecharts fork within its timeout from this network.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -11,11 +13,11 @@ spec:
   interval: 30m
   chart:
     spec:
-      # chart path inside the litellm-fork GitRepository
-      chart: charts/incubator/litellm
+      # chart path inside the cluster GitRepository
+      chart: clusters/main/kubernetes/apps/litellm/chart
       sourceRef:
         kind: GitRepository
-        name: litellm-fork
+        name: cluster
         namespace: flux-system
       interval: 30m
   # litellm image is ~1.5GB from ghcr.io; first pull through the CN mirror is slow
