@@ -35,6 +35,8 @@ spec:
     keepHistory: false
   values:
     TZ: Asia/Shanghai
+    image:
+      pullPolicy: IfNotPresent
     litellm:
       masterKey: ${LITELLM_MASTER_KEY}
       saltKey: ${LITELLM_SALT_KEY}
