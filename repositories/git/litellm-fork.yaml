@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/source.toolkit.fluxcd.io/gitrepository_v1.json
+# Fork of trueforge-org/truecharts holding the litellm chart PR (#56166) until
+# it is merged upstream; switch back to the truecharts HelmRepository afterwards.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: litellm-fork
+  namespace: flux-system
+spec:
+  interval: 30m
+  url: ssh://git@github.com/SeveNOlogy7/truecharts.git
+  ref:
+    branch: feat/litellm
+  secretRef:
+    name: deploy-key
+  ignore: |
+    # exclude all
+    /*
+    # include only the litellm chart directory
+    !/charts
+    /charts/*
+    !/charts/incubator
+    !/charts/incubator/litellm

@@ -1,0 +1,60 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# LiteLLM AI gateway, chart from our truecharts fork (PR #56166) until it is
+# merged upstream; then switch sourceRef back to the truecharts HelmRepository.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: litellm
+  namespace: litellm
+spec:
+  interval: 30m
+  chart:
+    spec:
+      # chart path inside the litellm-fork GitRepository
+      chart: charts/incubator/litellm
+      sourceRef:
+        kind: GitRepository
+        name: litellm-fork
+        namespace: flux-system
+      interval: 30m
+  # litellm image is ~1.5GB from ghcr.io; first pull through the CN mirror is slow
+  timeout: 30m
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    TZ: Asia/Shanghai
+    litellm:
+      masterKey: ${LITELLM_MASTER_KEY}
+      saltKey: ${LITELLM_SALT_KEY}
+    # Gateway session/proxy state only -> single PG instance like onlyoffice
+    # (chart default 2 joins a replication loop and wastes ~0.5GB on this node)
+    dependencies:
+      postgresql:
+        operator:
+          cluster:
+            instances: 1
+    # Add models here; provider keys via extra env from a secret, referenced as
+    # os.environ/<NAME> in litellm_params. Example (local Ollama):
+    # configmap:
+    #   litellm-config:
+    #     enabled: true
+    #     data:
+    #       config.yaml: |
+    #         model_list:
+    #           - model_name: qwen3
+    #             litellm_params:
+    #               model: ollama_chat/qwen3:32b
+    #               api_base: http://192.168.5.50:11434
+    #         general_settings:
+    #           master_key: os.environ/LITELLM_MASTER_KEY
+    #           database_url: os.environ/DATABASE_URL

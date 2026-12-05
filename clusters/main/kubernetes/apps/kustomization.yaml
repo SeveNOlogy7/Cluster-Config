@@ -5,6 +5,7 @@ resources:
   - admin/ks.yaml
   - gitea/ks.yaml
   - gitea/runner/ks.yaml
+  - litellm/ks.yaml
   - nas/ks.yaml
   - nextcloud/ks.yaml
   - onlyoffice/ks.yaml
