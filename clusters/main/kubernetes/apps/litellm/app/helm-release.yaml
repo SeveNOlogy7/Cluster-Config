@@ -37,6 +37,21 @@ spec:
     TZ: Asia/Shanghai
     image:
       pullPolicy: IfNotPresent
+    ingress:
+      main:
+        enabled: true
+        ingressClassName: external
+        integrations:
+          certManager:
+            enabled: true
+            certificateIssuer: domain-0-le-prod
+          traefik:
+            enabled: false
+        hosts:
+          - host: ai.${DOMAIN_0}
+            paths:
+              - path: /
+                pathType: Prefix
     litellm:
       masterKey: ${LITELLM_MASTER_KEY}
       saltKey: ${LITELLM_SALT_KEY}
