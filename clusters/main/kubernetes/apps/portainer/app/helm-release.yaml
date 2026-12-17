@@ -18,7 +18,7 @@ spec:
     beImage:
       pullPolicy: IfNotPresent
       repository: portainer/portainer-ee
-      tag: 2.45.5@sha256:083be3e53b468e71e520c824d596b2eaae5c50d2fc1844b12d39c35d984f6276
+      tag: 2.45.6@sha256:8849c9db4a037776956efaf419259b71a2a612f9ae4fdb2a271aca12065ba03d
     ingress:
       main:
         enabled: true
