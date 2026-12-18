@@ -28,7 +28,8 @@ spec:
       chart: gitea
       # >= 24.22.1: chart writes ALLOWED_HOST_LIST under [security], not the
       # deprecated [webhook] section (removed upstream in gitea v28)
-      version: 28.0.1
+      # 28.3.1: upstream PR #56854 implements admin.passwordMode (see below)
+      version: 28.3.1
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -52,6 +53,11 @@ spec:
       email: ${GITEA_ADMIN_EMAIL}
       password: ${GITEA_ADMIN_PASSWORD}
       username: ${GITEA_ADMIN_USERNAME}
+      # chart >= 28.3.1 (upstream PR truecharts#56854): only force a password
+      # change at first admin creation; later pod starts leave the admin alone
+      # (before, every restart reset the password to GITEA_ADMIN_PASSWORD and
+      # re-armed "must change password")
+      passwordMode: initialOnlyRequireReset
     credentials:
       cloudflare:
         type: s3
