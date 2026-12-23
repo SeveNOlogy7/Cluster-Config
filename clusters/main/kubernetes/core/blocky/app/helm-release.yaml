@@ -42,6 +42,16 @@ spec:
           metallb:
             enabled: true
     k8sgateway:
+      # Disabled 2026-12-24: k8s_gateway answers TXT queries for its zone
+      # authoritatively with NXDOMAIN (no fallthrough to forward), and the chart
+      # maps the whole zone to it via blocky conditional. That makes cert-manager's
+      # DNS-01 self-check (recursive --dns01-recursive-nameservers) fail forever
+      # for *.sevenology.top TXT records, which silently broke ALL certificate
+      # issuance since the common-32 blocky upgrade (2026-11-27). With this off,
+      # the zone resolves through blocky's normal public upstreams and DNS-01
+      # works again. Trade-off: no LAN split-horizon — *.sevenology.top now
+      # resolves to the Cloudflare proxy IPs instead of the internal nginx LB.
+      enabled: false
       # -- list of processed domains
       domains:
       - domain: "${DOMAIN_0}"
