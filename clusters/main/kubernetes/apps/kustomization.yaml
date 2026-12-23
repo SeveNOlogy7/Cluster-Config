@@ -14,3 +14,4 @@ resources:
   - portainer/ks.yaml
   - qflood/ks.yaml
   - tinymediamanager/ks.yaml
+  - alist/ks.yaml

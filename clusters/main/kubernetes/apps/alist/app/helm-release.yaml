@@ -1,0 +1,67 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# Alist file list/manager from the TrueCharts stable catalog (chart 15.2.0,
+# app 3.41.0, image xhofe/alist-aria2). SQLite index lives on a local PVC; the
+# whole unimportant share is mounted read-only for browsing/sharing.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: alist
+  namespace: alist
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: alist
+      version: "15.2.0"
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+      interval: 30m
+  timeout: 15m
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    TZ: Asia/Shanghai
+    image:
+      pullPolicy: IfNotPresent
+    persistence:
+      # alist.db (SQLite index) + local config — small, rebuildable, stays off the NAS
+      data:
+        enabled: true
+        mountPath: /opt/alist/data
+      # Whole unimportant share for browsing: read-only is the client-side
+      # volumeMount flag only — qflood keeps its own read-write mount of the
+      # same export and the TrueNAS share itself is not touched.
+      nas:
+        enabled: true
+        type: nfs
+        server: ${NAS_IP}
+        path: /mnt/unimportant/unimportant
+        mountPath: /nas
+        readOnly: true
+    ingress:
+      main:
+        enabled: true
+        ingressClassName: external
+        integrations:
+          certManager:
+            enabled: true
+            certificateIssuer: domain-0-le-prod
+          traefik:
+            enabled: false
+        hosts:
+          - host: alist.${DOMAIN_0}
+            paths:
+              - path: /
+                pathType: Prefix
