@@ -29,7 +29,7 @@ spec:
       # >= 24.22.1: chart writes ALLOWED_HOST_LIST under [security], not the
       # deprecated [webhook] section (removed upstream in gitea v28)
       # 28.3.1: upstream PR #56854 implements admin.passwordMode (see below)
-      version: 28.4.0
+      version: 28.5.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
